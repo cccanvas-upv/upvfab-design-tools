@@ -44,112 +44,112 @@ fig, ax = plot_cross_section(
 #################################################################################################################################################################################################
 
 
-solver = FemwellModeSolver(
-    default_resolution=0.3, #default mesh resolution in um
-    min_resolution=0.03, #minimum automatically generated resolution in um
-    resolution_factor=6.0, #automatic resolution is approximately min_feature / resolution_factor
-    filter_guided=True,#if True, only keeps modes with n_eff above the reference material
-    reference_material=THERMAL_SILICON_DIOXIDE, #if None, xs background material is used
-    guided_tolerance=1e-2, #minimum index difference for guided mode filtering
-    enable_plots=False, #if True, plot mesh, domains and epsilon
-)
+# solver = FemwellModeSolver(
+#     default_resolution=0.3, #default mesh resolution in um
+#     min_resolution=0.03, #minimum automatically generated resolution in um
+#     resolution_factor=6.0, #automatic resolution is approximately min_feature / resolution_factor
+#     filter_guided=True,#if True, only keeps modes with n_eff above the reference material
+#     reference_material=THERMAL_SILICON_DIOXIDE, #if None, xs background material is used
+#     guided_tolerance=1e-2, #minimum index difference for guided mode filtering
+#     enable_plots=False, #if True, plot mesh, domains and epsilon
+# )
 
-wl = np.linspace(1.5, 1.6, 101)
+# wl = np.linspace(1.5, 1.6, 101)
 
-neff_femwell = []
+# neff_femwell = []
 
-for i, wavelength in enumerate(wl):
+# for i, wavelength in enumerate(wl):
 
-    result = solver.solve(
-        cross_section=xs,
-        wavelength_um=float(wavelength),
-        num_modes=1,
-    )
+#     result = solver.solve(
+#         cross_section=xs,
+#         wavelength_um=float(wavelength),
+#         num_modes=1,
+#     )
 
-    te_modes = [
-        mode for mode in result.modes
-        if mode.te_fraction > 0.5
-    ]
+#     te_modes = [
+#         mode for mode in result.modes
+#         if mode.te_fraction > 0.5
+#     ]
 
-    if not te_modes:
-        raise RuntimeError(
-            f"No TE mode found at {wavelength:.6f} um"
-        )
+#     if not te_modes:
+#         raise RuntimeError(
+#             f"No TE mode found at {wavelength:.6f} um"
+#         )
 
-    mode = max(te_modes, key=lambda m: np.real(m.neff))
+#     mode = max(te_modes, key=lambda m: np.real(m.neff))
 
-    neff_value = float(np.real(mode.neff))
-    neff_femwell.append(neff_value)
+#     neff_value = float(np.real(mode.neff))
+#     neff_femwell.append(neff_value)
 
-    print(
-        f"[{i+1}/{len(wl)}] "
-        f"Wavelength = {wavelength*1000:.2f} nm | "
-        f"neff = {neff_value:.8f}",
-        flush=True,
-    )
+#     print(
+#         f"[{i+1}/{len(wl)}] "
+#         f"Wavelength = {wavelength*1000:.2f} nm | "
+#         f"neff = {neff_value:.8f}",
+#         flush=True,
+#     )
 
-neff_femwell = np.array(neff_femwell)
-
-
-# GROUP INDEX
-
-ng_femwell = neff_femwell - wl * np.gradient(
-    neff_femwell, wl, edge_order=2
-)
+# neff_femwell = np.array(neff_femwell)
 
 
-# RESULTS AT 1310 nm
+# # GROUP INDEX
 
-idx = np.argmin(np.abs(wl - 1.31))
-
-print("\n--- FEMWELL RESULTS ---")
-
-print("Effective indices:", neff_femwell)
-print("Group indices:", ng_femwell)
-
-print(f"\nAt {wl[idx]*1000:.2f} nm:")
-print(f"neff = {neff_femwell[idx]:.8f}")
-print(f"ng = {ng_femwell[idx]:.8f}")
+# ng_femwell = neff_femwell - wl * np.gradient(
+#     neff_femwell, wl, edge_order=2
+# )
 
 
-# SAVE RESULTS
+# # RESULTS AT 1310 nm
 
-np.savez(
-    "femwell_indices_o_band.npz",
-    wavelength_um=wl,
-    neff=neff_femwell,
-    ng=ng_femwell,
-)
+# idx = np.argmin(np.abs(wl - 1.31))
+
+# print("\n--- FEMWELL RESULTS ---")
+
+# print("Effective indices:", neff_femwell)
+# print("Group indices:", ng_femwell)
+
+# print(f"\nAt {wl[idx]*1000:.2f} nm:")
+# print(f"neff = {neff_femwell[idx]:.8f}")
+# print(f"ng = {ng_femwell[idx]:.8f}")
 
 
-# PLOTS
+# # SAVE RESULTS
 
-fig, axs = plt.subplots(1, 2, figsize=(12, 4))
+# np.savez(
+#     "femwell_indices_o_band.npz",
+#     wavelength_um=wl,
+#     neff=neff_femwell,
+#     ng=ng_femwell,
+# )
 
-axs[0].plot(
-    wl*1000, neff_femwell, "o-",
-    label="Femwell",
-)
 
-axs[0].set_xlabel("Wavelength (nm)")
-axs[0].set_ylabel("Effective index")
-axs[0].set_title("Effective index vs wavelength")
-axs[0].legend()
-axs[0].grid(True)
+# # PLOTS
 
-axs[1].plot(
-    wl*1000, ng_femwell, "o-",
-    label="Femwell",
-)
+# fig, axs = plt.subplots(1, 2, figsize=(12, 4))
 
-axs[1].set_xlabel("Wavelength (nm)")
-axs[1].set_ylabel("Group index")
-axs[1].set_title("Group index vs wavelength")
-axs[1].legend()
-axs[1].grid(True)
+# axs[0].plot(
+#     wl*1000, neff_femwell, "o-",
+#     label="Femwell",
+# )
 
-plt.tight_layout()
-plt.show()
+# axs[0].set_xlabel("Wavelength (nm)")
+# axs[0].set_ylabel("Effective index")
+# axs[0].set_title("Effective index vs wavelength")
+# axs[0].legend()
+# axs[0].grid(True)
+
+# axs[1].plot(
+#     wl*1000, ng_femwell, "o-",
+#     label="Femwell",
+# )
+
+# axs[1].set_xlabel("Wavelength (nm)")
+# axs[1].set_ylabel("Group index")
+# axs[1].set_title("Group index vs wavelength")
+# axs[1].legend()
+# axs[1].grid(True)
+
+# plt.tight_layout()
+# plt.show()
 
 ###################################################################################################################################################################################
 ################################################################################# TIDY ##########################################################################################
@@ -157,25 +157,25 @@ plt.show()
 
 
 
-# solver = Tidy3DModeSolver(
-#     min_steps_per_wvl = 45, 
-#     reference_material = THERMAL_SILICON_DIOXIDE_O_BAND, 
-#     filter_guided = True, 
-#     guided_tolerance = 1e-2, 
-#     group_index_step= True
-# )
+solver = Tidy3DModeSolver(
+    min_steps_per_wvl = 45, 
+    reference_material = THERMAL_SILICON_DIOXIDE_O_BAND, 
+    filter_guided = True, 
+    guided_tolerance = 1e-2, 
+    group_index_step= True
+)
 
 
-# import tidy3d as td
+import tidy3d as td
 
-# wl = np.linspace(1.29, 1.32, 61)
+wl = np.linspace(1.29, 1.32, 61)
 
-# # Build the reference mode solver at 1310 nm
-# result = solver.solve(
-#     cross_section=xs,
-#     wavelength_um=1.31,
-#     num_modes=1,
-# )
+# Build the reference mode solver at 1310 nm
+result = solver.solve(
+    cross_section=xs,
+    wavelength_um=1.31,
+    num_modes=1,
+)
 
 # mode_solver = result.metadata["mode_solver"]
 
@@ -209,300 +209,224 @@ plt.show()
 
 # ng_error = np.abs(ng - ng_gradient)
 
-#PRUEBA ANTERIOR A HOY
 
-# wl = np.linspace(1.29, 1.32, 60)
-# neff = []
+import tidy3d as td
 
-# for wavelength in wl:
-#     result = solver.solve(
-#         cross_section=xs, 
-#         wavelength_um=float(wavelength), 
-#         num_modes = 1,
-#     )
+from time import perf_counter
+from tidy3d.plugins.mode import ModeSolver
 
-#     te_modes = [mode for mode in result.modes if mode.te_fraction>0.5]
-#     mode = max(te_modes, key=lambda m: np.real(m.neff))
-#     neff.append(np.real(mode.neff))
 
-# neff = np.array(neff)
-# ng = neff - wl * np.gradient(neff, wl, edge_order=2)
+# SIMULATION PARAMETERS
 
-# print("Effective indices:", neff)
-# print("Group indices:", ng)
+# lambda_0 = 1.31
+# wl = np.linspace(1.29, 1.32, 61)
 
-# # Group index at 1310 nm
-# idx = np.argmin(np.abs(wl - 1.31))
+lambda_0 = 1.55
+wl = np.linspace(1.5, 1.6, 101)
 
-# print(f"\nAt {wl[idx]*1000:.1f} nm:")
-# print(f"neff = {neff[idx]:.8f}")
-# print(f"ng = {ng[idx]:.8f}")
+min_steps_per_wvl = 45
 
-# fig, axs = plt.subplots(1, 2, figsize=(12, 4))
 
-# axs[0].plot(wl * 1000, neff, "o-")
-# axs[0].set_xlabel("Wavelength (nm)")
-# axs[0].set_ylabel("Effective index")
-# axs[0].set_title("Effective index vs wavelength")
-# axs[0].grid(True)
 
-# axs[1].plot(wl * 1000, ng, "o-")
-# axs[1].set_xlabel("Wavelength (nm)")
-# axs[1].set_ylabel("Group index")
-# axs[1].set_title("Group index vs wavelength")
-# axs[1].grid(True)
+# GET CONVERSION FUNCTIONS FROM OUR LIBRARY
 
-# plt.tight_layout()
-# plt.show()
+backend_globals = Tidy3DModeSolver.solve.__globals__
 
-# import tidy3d as td
+build_simulation = backend_globals["cross_section_to_tidy3d_simulation"] #acceso a las funciones internas
+build_plane = backend_globals["mode_solver_plane"]
 
-# from time import perf_counter
-# from tidy3d.plugins.mode import ModeSolver
 
+# REFERENCE SIMULATION AT 1310 nm
 
-# # SIMULATION PARAMETERS
+sim_ref = build_simulation(
+    xs,
+    wavelength_um=lambda_0,
+    min_steps_per_wvl=min_steps_per_wvl,
+)
+plane = build_plane(xs) 
 
-# # lambda_0 = 1.31
-# # wl = np.linspace(1.29, 1.32, 61)
+grid_ref = sim_ref.grid.boundaries #extraer coordenadas de malla
 
-# lambda_0 = 1.55
-# wl = np.linspace(1.5, 1.6, 101)
+grid_coordinates = {}
 
-# min_steps_per_wvl = 45
+for axis, axis_name in enumerate(("x", "y", "z")):
 
+    coords = np.asarray(getattr(grid_ref, axis_name))
 
+    lower = sim_ref.bounds[0][axis]
+    upper = sim_ref.bounds[1][axis]
 
-# # GET CONVERSION FUNCTIONS FROM OUR LIBRARY
+    # quitar las PML para que no se dupliquen
+    mask = (
+        (coords >= lower - 1e-9)
+        & (coords <= upper + 1e-9)
+    )
 
-# backend_globals = Tidy3DModeSolver.solve.__globals__
+    grid_coordinates[axis_name] = coords[mask]
 
-# build_simulation = backend_globals[
-#     "cross_section_to_tidy3d_simulation"
-# ]
+# MALLA FIJA
 
-# build_plane = backend_globals["mode_solver_plane"]
+fixed_grid = td.GridSpec(grid_x=td.CustomGridBoundaries(coords=grid_coordinates["x"]),
+    grid_y=td.CustomGridBoundaries(coords=grid_coordinates["y"]),
+    grid_z=td.CustomGridBoundaries(coords=grid_coordinates["z"]),
+    wavelength=lambda_0,
+)
 
+mode_spec = td.ModeSpec(
+    num_modes=1,
+    precision="double",
+    target_neff=float(np.real(SILICON_NITRIDE.n(lambda_0))),
+    group_index_step=False,
+)
 
-# # REFERENCE SIMULATION AT 1310 nm
+neff = []
 
-# sim_ref = build_simulation(
-#     xs,
-#     wavelength_um=lambda_0,
-#     min_steps_per_wvl=min_steps_per_wvl,
-# )
+for i, wavelength in enumerate(wl):
 
-# plane = build_plane(xs)
+    print(
+        f"\n[{i+1}/{len(wl)}] "
+        f"Wavelength = {wavelength*1000:.2f} nm",
+        flush=True,
+    )
 
+    start = perf_counter()
 
-# # EXTRACT REFERENCE GRID
+    sim = build_simulation(
+        xs,
+        wavelength_um=float(wavelength),
+        min_steps_per_wvl=min_steps_per_wvl,
+    )
 
-# grid_ref = sim_ref.grid.boundaries
+    sim = sim.copy(update={"grid_spec": fixed_grid})   # Sustituir por malla fija
 
-# grid_coordinates = {}
+    # Verify that the actual grid is unchanged. chat, solo necesario para comprobaciones en las pruebas
 
-# for axis, axis_name in enumerate(("x", "y", "z")):
+    for axis_name in ("x", "y", "z"):
 
-#     coords = np.asarray(getattr(grid_ref, axis_name))
+        current_coords = np.asarray(getattr(sim.grid.boundaries, axis_name))
 
-#     lower = sim_ref.bounds[0][axis]
-#     upper = sim_ref.bounds[1][axis]
+        reference_coords = np.asarray(getattr(grid_ref, axis_name))
 
-#     # Exclude PML cells from custom grid definition
-#     mask = (
-#         (coords >= lower - 1e-9)
-#         & (coords <= upper + 1e-9)
-#     )
+        np.testing.assert_allclose(
+            current_coords,
+            reference_coords,
+            rtol=0,
+            atol=1e-9,
+        )
 
-#     grid_coordinates[axis_name] = coords[mask]
+    print("Fixed grid verified.", flush=True)
 
+    print(
+        f"n_SiN = "
+        f"{SILICON_NITRIDE.n(wavelength):.8f}"
+    )
 
-# # CREATE FIXED GRID
+    print(
+        f"n_SiO2 = "
+        f"{THERMAL_SILICON_DIOXIDE.n(wavelength):.8f}"
+    )
 
-# fixed_grid = td.GridSpec(
-#     grid_x=td.CustomGridBoundaries(
-#         coords=grid_coordinates["x"]
-#     ),
-#     grid_y=td.CustomGridBoundaries(
-#         coords=grid_coordinates["y"]
-#     ),
-#     grid_z=td.CustomGridBoundaries(
-#         coords=grid_coordinates["z"]
-#     ),
-#     wavelength=lambda_0,
-# )
+    print("Solving mode...", flush=True)
 
+    mode_solver = ModeSolver(
+        simulation=sim,
+        plane=plane,
+        mode_spec=mode_spec,
+        freqs=[td.C_0 / wavelength],
+    )
 
-# # MODE SPECIFICATION
+    mode_data = mode_solver.solve()
 
-# mode_spec = td.ModeSpec(
-#     num_modes=1,
-#     precision="double",
-#     target_neff=float(np.real(SILICON_NITRIDE.n(lambda_0))),
-#     group_index_step=False,
-# )
+    neff_value = float(
+        np.real(mode_data.n_eff.values.item())
+    )
 
+    neff.append(neff_value)
 
-# # WAVELENGTH SWEEP
+    print(f"neff = {neff_value:.10f}")
+    print(f"Elapsed time = {perf_counter()-start:.2f} s")
 
-# neff = []
 
-# for i, wavelength in enumerate(wl):
+neff = np.array(neff)
 
-#     print(
-#         f"\n[{i+1}/{len(wl)}] "
-#         f"Wavelength = {wavelength*1000:.2f} nm",
-#         flush=True,
-#     )
 
-#     start = perf_counter()
+# GROUP INDEX
 
-#     # Build simulation with updated material permittivities
+dneff_dwl = np.gradient(
+    neff,
+    wl,
+    edge_order=2,
+)
 
-#     sim = build_simulation(
-#         xs,
-#         wavelength_um=float(wavelength),
-#         min_steps_per_wvl=min_steps_per_wvl,
-#     )
+ng = neff - wl * dneff_dwl
 
-#     # Replace automatic grid with fixed grid
 
-#     sim = sim.copy(
-#         update={"grid_spec": fixed_grid}
-#     )
+# RESULTS AT CENTRAL WAVELENGTH
 
-#     # Verify that the actual grid is unchanged
+idx = np.argmin(np.abs(wl - lambda_0))
 
-#     for axis_name in ("x", "y", "z"):
+print("\n--- FINAL RESULTS ---")
 
-#         current_coords = np.asarray(
-#             getattr(sim.grid.boundaries, axis_name)
-#         )
+print("Wavelengths (nm):", wl * 1000)
+print("Effective indices:", neff)
+print("Group indices:", ng)
 
-#         reference_coords = np.asarray(
-#             getattr(grid_ref, axis_name)
-#         )
+print(f"\nAt {wl[idx]*1000:.2f} nm:")
 
-#         np.testing.assert_allclose(
-#             current_coords,
-#             reference_coords,
-#             rtol=0,
-#             atol=1e-9,
-#         )
+print(f"neff = {neff[idx]:.10f}")
+print(f"ng = {ng[idx]:.10f}")
 
-#     print("Fixed grid verified.", flush=True)
+print(
+    f"dneff/dlambda = "
+    f"{dneff_dwl[idx]:.10f} um^-1"
+)
 
-#     print(
-#         f"n_SiN = "
-#         f"{SILICON_NITRIDE.n(wavelength):.8f}"
-#     )
 
-#     print(
-#         f"n_SiO2 = "
-#         f"{THERMAL_SILICON_DIOXIDE.n(wavelength):.8f}"
-#     )
+# SAVE RESULTS
 
-#     print("Solving mode...", flush=True)
+np.savez(
+    "tidy3d_fixed_grid_dispersive.npz",
+    wavelength_um=wl,
+    neff=neff,
+    ng=ng,
+    dneff_dwl=dneff_dwl,
+)
 
-#     mode_solver = ModeSolver(
-#         simulation=sim,
-#         plane=plane,
-#         mode_spec=mode_spec,
-#         freqs=[td.C_0 / wavelength],
-#     )
 
-#     mode_data = mode_solver.solve()
+# PLOTS
 
-#     neff_value = float(
-#         np.real(mode_data.n_eff.values.item())
-#     )
+fig, axs = plt.subplots(1, 2, figsize=(12, 4))
 
-#     neff.append(neff_value)
+axs[0].plot(
+    wl * 1000,
+    neff,
+    "o-",
+    markersize=3,
+    label="Tidy3D ",
+)
 
-#     print(f"neff = {neff_value:.10f}")
-#     print(f"Elapsed time = {perf_counter()-start:.2f} s")
+axs[0].set_xlabel("Wavelength (nm)")
+axs[0].set_ylabel("Effective index")
+axs[0].set_title("Effective index vs wavelength")
+axs[0].grid(True)
+axs[0].legend()
 
 
-# neff = np.array(neff)
+axs[1].plot(
+    wl * 1000,
+    ng,
+    "o-",
+    markersize=3,
+    label="Tidy3D ",
+)
 
+axs[1].set_xlabel("Wavelength (nm)")
+axs[1].set_ylabel("Group index")
+axs[1].set_title("Group index vs wavelength")
+axs[1].grid(True)
+axs[1].legend()
 
-# # GROUP INDEX
-
-# dneff_dwl = np.gradient(
-#     neff,
-#     wl,
-#     edge_order=2,
-# )
-
-# ng = neff - wl * dneff_dwl
-
-
-# # RESULTS AT CENTRAL WAVELENGTH
-
-# idx = np.argmin(np.abs(wl - lambda_0))
-
-# print("\n--- FINAL RESULTS ---")
-
-# print("Wavelengths (nm):", wl * 1000)
-# print("Effective indices:", neff)
-# print("Group indices:", ng)
-
-# print(f"\nAt {wl[idx]*1000:.2f} nm:")
-
-# print(f"neff = {neff[idx]:.10f}")
-# print(f"ng = {ng[idx]:.10f}")
-
-# print(
-#     f"dneff/dlambda = "
-#     f"{dneff_dwl[idx]:.10f} um^-1"
-# )
-
-
-# # SAVE RESULTS
-
-# np.savez(
-#     "tidy3d_fixed_grid_dispersive.npz",
-#     wavelength_um=wl,
-#     neff=neff,
-#     ng=ng,
-#     dneff_dwl=dneff_dwl,
-# )
-
-
-# # PLOTS
-
-# fig, axs = plt.subplots(1, 2, figsize=(12, 4))
-
-# axs[0].plot(
-#     wl * 1000,
-#     neff,
-#     "o-",
-#     markersize=3,
-#     label="Tidy3D ",
-# )
-
-# axs[0].set_xlabel("Wavelength (nm)")
-# axs[0].set_ylabel("Effective index")
-# axs[0].set_title("Effective index vs wavelength")
-# axs[0].grid(True)
-# axs[0].legend()
-
-
-# axs[1].plot(
-#     wl * 1000,
-#     ng,
-#     "o-",
-#     markersize=3,
-#     label="Tidy3D ",
-# )
-
-# axs[1].set_xlabel("Wavelength (nm)")
-# axs[1].set_ylabel("Group index")
-# axs[1].set_title("Group index vs wavelength")
-# axs[1].grid(True)
-# axs[1].legend()
-
-# plt.show()
+plt.show()
 
 
 
