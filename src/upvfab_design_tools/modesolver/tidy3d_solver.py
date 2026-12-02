@@ -43,6 +43,7 @@ class Tidy3DModeSolver(BaseModeSolver):
     filter_guided: bool = True
     guided_tolerance: float = 1e-2
     reference_material: Material | None = None
+    reference_wavelength_um: float | None = None
     target_neff: float | None = None
     filter_pol: str | None = None
     group_index_step: bool | float = False
@@ -67,6 +68,7 @@ class Tidy3DModeSolver(BaseModeSolver):
             propagation_length_um=self.propagation_length_um,
             min_steps_per_wvl=self.min_steps_per_wvl,
             run_time_s=self.run_time_s,
+            reference_wavelength_um=self.reference_wavelength_um,
         )
         mode_spec = td.ModeSpec(
             num_modes=num_modes,

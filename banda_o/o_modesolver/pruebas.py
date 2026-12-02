@@ -13,7 +13,7 @@ from upvfab_design_tools.modesolver import Tidy3DModeSolver
 # PARAMETERS
 
 lambda_0 = 1.31
-wl = np.linspace(1.29, 1.32, 71)
+wl = np.linspace(1.29, 1.32, 20)
 
 
 # CROSS SECTION
@@ -35,6 +35,7 @@ solver = Tidy3DModeSolver(
     filter_guided=True,
     guided_tolerance=1e-2,
     group_index_step=False,
+    reference_wavelength_um=lambda_0,
 )
 
 

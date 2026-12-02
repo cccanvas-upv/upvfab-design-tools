@@ -100,6 +100,8 @@ def cross_section_to_tidy3d_simulation(
     propagation_length_um: float = 1.0,
     min_steps_per_wvl: int = 20,
     run_time_s: float = 1e-12,
+    reference_wavelength_um: float | None = None,
+    
 ):
     """Build a Tidy3D simulation from a backend-neutral cross-section.
 
@@ -117,6 +119,9 @@ def cross_section_to_tidy3d_simulation(
 
     if min_steps_per_wvl <= 0:
         raise ValueError("min_steps_per_wvl must be positive.")
+
+    if (reference_wavelength_um is not None and reference_wavelength_um <= 0):
+        raise ValueError("reference_wavelength_um must be positive")
 
     td = _import_tidy3d()
     background = material_to_tidy3d_medium(
@@ -144,18 +149,52 @@ def cross_section_to_tidy3d_simulation(
         propagation_length_um,
     )
 
-    return td.Simulation(
-        center=center,
-        size=size,
-        medium=background,
-        structures=structures,
-        boundary_spec=td.BoundarySpec.pml(x=True, y=True, z=False),
-        grid_spec=td.GridSpec.auto(
-            wavelength=wavelength_um,
+    if reference_wavelength_um is None:
+        grid_spec = td.GridSpec.auto(
+            wavelength = wavelength_um, 
             min_steps_per_wvl=min_steps_per_wvl,
-        ),
-        run_time=run_time_s,
+        )
+
+    else:
+
+        sim_ref = cross_section_to_tidy3d_simulation(
+            cross_section,
+            wavelength_um=reference_wavelength_um, 
+            propagation_length_um=propagation_length_um, 
+            min_steps_per_wvl=min_steps_per_wvl, 
+            run_time_s=run_time_s,
+        )
+
+        grid_ref = sim_ref.grid.boundaries
+        grid_coordinates = {}
+
+        for axis, axis_name in enumerate(("x", "y", "z")):
+            coords = np.asarray(getattr(grid_ref, axis_name))
+
+            lower = sim_ref.bounds[0][axis]
+            upper = sim_ref.bounds[1][axis]
+
+            mask = ((coords >= lower -1e-9) & (coords <= upper + 1e-9))
+
+            grid_coordinates[axis_name] = coords[mask]
+
+        grid_spec = td.GridSpec(grid_x = td.CustomGridBoundaries(coords = grid_coordinates["x"]),
+                                grid_y= td.CustomGridBoundaries(coords = grid_coordinates["y"]),
+                                grid_z= td.CustomGridBoundaries(coords = grid_coordinates["z"]),
+                                wavelength = reference_wavelength_um,
+        )
+
+    simulation = td.Simulation(
+        center = center, 
+        size = size, 
+        medium = background, 
+        structures= structures, 
+        boundary_spec=td.BoundarySpec.pml(x=True, y=True, z=False),
+        grid_spec = grid_spec, 
+        run_time = run_time_s,
+
     )
+    return simulation
 
 
 def mode_solver_plane(cross_section: CrossSection):
