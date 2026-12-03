@@ -33,10 +33,10 @@ RUN_TIDY3D_CLOUD = True
 ESTIMATE_TIDY3D_COST = False
 LOAD_TIDY3D_DATA = False
 
-MIN_STEPS = 20
+MIN_STEPS = 16
 RUN_TIME_S = 5e-12
 
-COMPARE_SIMULATIONS = True
+COMPARE_SIMULATIONS = False
 
 TIDY3D_TASK_NAME = (
     f"mmi_2x2_5050_W10_L74.488"
@@ -91,14 +91,14 @@ MMI_WIDTH_UM = 10
 
 # Resultado optimizado con EME + Tidy mode solver
 
-MMI_LENGTH_UM = 74.488
+MMI_LENGTH_UM = 75.988 -1.8
 
 
 
 ACCESS_WIDTH_UM = 1.0
 
 
-DY_UM = 0.18
+DY_UM = 0.25
 
 
 # +/- (Wmmi / 6 + dy)
